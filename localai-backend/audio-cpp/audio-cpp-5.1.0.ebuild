@@ -9,9 +9,9 @@ EAPI=8
 
 inherit cmake flag-o-matic local-ai-backend local-ai-rocm toolchain-funcs
 
-# The audio.cpp commit LocalAI v4.12.1 builds against. Source of truth:
+# The audio.cpp commit this LocalAI release builds against. Source of truth:
 # backend/cpp/audio-cpp/Makefile (AUDIO_CPP_VERSION) at the release tag.
-AUDIOCPP_COMMIT="4de392e03f9fce78bc54154dabea898dde180c84"
+AUDIOCPP_COMMIT="2870007dca602e21fcdf73156e86c479fdc674b4"
 
 DESCRIPTION="LocalAI audio backend (audio.cpp gRPC server)"
 HOMEPAGE="https://localai.io https://github.com/mudler/LocalAI"
@@ -73,6 +73,16 @@ src_unpack() {
 
 src_prepare() {
 	cmake_src_prepare
+
+	# Upstream applies the backend's patches/*.patch onto the engine
+	# checkout (the Makefile's clone step, git apply, loud failure on a
+	# stale patch). Our engine comes from a tarball instead, so replay
+	# the directory here; the glob picks up bump-time patch changes.
+	if [[ -d "${S}"/patches ]]; then
+		pushd "${S}"/audio.cpp >/dev/null || die
+		eapply "${S}"/patches/*.patch
+		popd >/dev/null || die
+	fi
 
 	# System abseil requires C++20 tree-wide here: sentencepiece links it,
 	# and the cxx_std_20 INTERFACE feature propagates through it to the

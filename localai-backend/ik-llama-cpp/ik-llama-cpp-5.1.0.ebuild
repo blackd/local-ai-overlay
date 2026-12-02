@@ -23,9 +23,9 @@ LOCAL_AI_HIP_CMAKE_VARS="GGML_HIPBLAS"
 
 inherit local-ai-ggml
 
-# The ik_llama.cpp commit LocalAI v4.12.1 builds against. Source of truth:
+# The ik_llama.cpp commit this LocalAI release builds against. Source of truth:
 # backend/cpp/ik-llama-cpp/Makefile (IK_LLAMA_VERSION) at the release tag.
-IK_LLAMA_COMMIT="093e74cb0590eaf462a04516ba1bab8c6b6637bc"
+IK_LLAMA_COMMIT="c9643aeba313e38bf49d03596c0c14484b2021f9"
 
 DESCRIPTION="LocalAI text-generation backend (ik_llama.cpp gRPC server)"
 SRC_URI="
@@ -37,8 +37,6 @@ SRC_URI="
 # LocalAI tree: upstream's prepare.sh and the backend CMakeLists assume
 # exactly that layout. src_unpack moves it into place.
 S="${WORKDIR}/LocalAI-${PV}/backend/cpp/ik-llama-cpp/llama.cpp"
-
-PATCHES=( "${FILESDIR}/${P}-hip-pointer-attributes.patch" )
 
 KEYWORDS="~amd64"
 

@@ -31,8 +31,8 @@ inherit local-ai-ggml-go
 # backend/go/crispasr/Makefile (CRISPASR_VERSION) at the upstream release
 # tag; the other two are that commit's submodule gitlinks (CrispStrobe's
 # ggml fork and the C2PA content-credentials signer).
-CRISPASR_COMMIT="369d7b44fcb8854585c8dc44c20e102942122c39"
-GGML_COMMIT="1b972bb754aa5f83e2d872ccf37a335717f6658d"
+CRISPASR_COMMIT="f5f0e210227b2fc18c55e55f1c9fdc58e163e5f0"
+GGML_COMMIT="7c0a9284329b168cf29642b5c6b4b47abf6094b2"
 C2PA_COMMIT="e40329b83f16f67bb5ddc7bb13ae18de0a9376fc"
 
 DESCRIPTION="LocalAI speech backend (CrispASR gRPC server)"
