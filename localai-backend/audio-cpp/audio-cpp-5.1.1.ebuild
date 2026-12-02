@@ -100,6 +100,7 @@ src_prepare() {
 	# builds as); the bytes are identical UTF-8 either way on Linux.
 	einfo "Replacing path::u8string() calls in engine sources"
 	find "${S}/audio.cpp/src" \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/\.u8string()/.string()/g' {} + || die
+	find "${S}/audio.cpp/src" \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/\.generic_u8string()/.generic_string()/g' {} + || die
 	use rocm && local-ai-backend_fix_bf16_wmma
 }
 
