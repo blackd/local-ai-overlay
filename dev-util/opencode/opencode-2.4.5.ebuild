@@ -122,6 +122,7 @@ DEPEND="dev-libs/libghostty-vt"
 RDEPEND="
 	!dev-util/opencode-bin
 	!dev-util/opencode-pty
+	sys-apps/ripgrep
 "
 
 src_unpack() {
@@ -184,6 +185,10 @@ src_compile() {
 	# --skip-web-ui leaves the browser UI (packages/app, a vite build)
 	# out of the binary; `opencode web` then serves nothing.
 	local -a args=( --single --skip-install )
+	# Since 2.4.5 the build downloads a prebuilt rg from GitHub and
+	# embeds it; this flag is upstream's offline path, the CLI then
+	# resolves rg from PATH (the sys-apps/ripgrep dependency).
+	args+=( --skip-ripgrep )
 	use webui || args+=( --skip-web-ui )
 	cd packages/cli || die
 	bun run script/build.ts "${args[@]}" || die "bun build failed"
