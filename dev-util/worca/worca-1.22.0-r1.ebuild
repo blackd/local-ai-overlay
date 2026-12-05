@@ -71,6 +71,13 @@ BDEPEND="
 
 WORCA_DIR="/usr/lib/node_modules/@worca/app"
 
+# cargo's rust.eclass and python-any-r1 both export pkg_setup and only
+# the last inherited one runs; rust_pkg_setup is what sets CARGO.
+pkg_setup() {
+	rust_pkg_setup
+	python-any-r1_pkg_setup
+}
+
 src_unpack() {
 	unpack "${P}.npm.tgz"
 	# The dependency tree unpacks into the package itself.
