@@ -45,14 +45,20 @@ fi
 
 WORK=$(mktemp -d /tmp/release-family.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
-( cd "$WORK" && bash "${HERE}/gen-${FAMILY}-distfiles.sh" "${VERSION}" )
+echo ">>> generating ${FAMILY} ${VERSION} distfiles"
+SECONDS=0
+( cd "$WORK" && bash "${HERE}/gen-${FAMILY}-distfiles.sh" "${VERSION}" ) 2>&1 | while IFS= read -r line; do printf '[%(%H:%M:%S)T] %s\n' -1 "$line"; done
+echo ">>> distfiles generated in $((SECONDS / 60))m$((SECONDS % 60))s"
 
 # The release tag is created on this repository, the mirror source: a
 # tag that exists only on the public side is pruned by the next mirror
 # push (git push --mirror), which turns its release into a draft.
 echo ">>> tagging ${TAG} at ${SHA}"
 curl -sf -X POST -H "${SRC_AUTH}" -H 'Content-Type: application/json' -d "{\"tag_name\":\"${TAG}\",\"target\":\"${SHA}\"}" "${SRC_API}/tags" >/dev/null
+echo ">>> waiting for ${TAG} to reach the public mirror"
+SECONDS=0
 for i in $(seq 1 60); do curl -sf -o /dev/null -H "${AUTH}" "${API}/tags/${TAG}" && break; [ "$i" -lt 60 ] || { echo "tag ${TAG} has not reached the public mirror after 5 minutes" >&2; exit 1; }; sleep 5; done
+echo ">>> mirror has ${TAG} after ${SECONDS}s"
 
 echo ">>> creating release ${TAG} at ${SHA}"
 rid=$(curl -sf -X POST -H "${AUTH}" -H 'Content-Type: application/json' \
@@ -62,9 +68,11 @@ rid=$(curl -sf -X POST -H "${AUTH}" -H 'Content-Type: application/json' \
 
 for f in "$WORK"/*; do
 	base=$(basename "$f")
+	echo ">>> uploading ${base} ($(du -h "$f" | cut -f1))"
+	SECONDS=0
 	curl -sf -X POST -H "${AUTH}" -F "attachment=@${f}" \
 		"${API}/releases/${rid}/assets?name=${base}" >/dev/null
-	echo ">>> uploaded ${base}"
+	echo ">>> uploaded ${base} in ${SECONDS}s"
 done
 
 cp "$WORK"/* /var/cache/distfiles/

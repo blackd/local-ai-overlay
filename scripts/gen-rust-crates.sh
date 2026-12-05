@@ -19,9 +19,11 @@ OUT="$PWD"
 trap 'rm -rf "$WORK"' EXIT
 
 cd "$WORK"
+echo ">>> fetching the ${NAME} ${VERSION} sdist"
 curl -fsSL "https://files.pythonhosted.org/packages/source/${NAME:0:1}/${NAME}/${SDIST}-${VERSION}.tar.gz" | tar -xz
 cd "${SDIST}-${VERSION}/${LOCKDIR}"
 cargo vendor --locked "$WORK/vendor"
+echo ">>> packing the crates"
 tar -C "$WORK" -cJf "$OUT/${NAME}-${VERSION}-crates.tar.xz" vendor
 
 echo "Created in $OUT:"

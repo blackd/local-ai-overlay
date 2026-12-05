@@ -15,6 +15,7 @@ trap 'rm -rf "$WORK"' EXIT
 HERE=$(dirname "$(realpath "$0")")
 
 cd "$WORK"
+echo ">>> fetching dagu v${VERSION}"
 curl -fsSL "https://github.com/dagucloud/dagu/archive/refs/tags/v${VERSION}.tar.gz" | tar -xz
 cd "dagu-${VERSION}"
 
@@ -25,9 +26,11 @@ bash "${HERE}/gen-go-deps.sh" "$WORK/dagu-${VERSION}" "$WORK" "$OUT/dagu-${VERSI
 # relative symlinks into node_modules/.pnpm and tars fine. The tarball
 # carries the source-tree prefix so it unpacks straight into place.
 cd ui
+echo ">>> installing the UI node_modules with pnpm"
 PNPM=$(sed -n 's/.*"packageManager": "\(pnpm@[0-9.]*\).*/\1/p' package.json)
 npx -y "${PNPM}" install --frozen-lockfile
 cd "$WORK"
+echo ">>> packing ui/node_modules"
 tar -cJf "$OUT/dagu-${VERSION}-ui-node_modules.tar.xz" "dagu-${VERSION}/ui/node_modules"
 
 echo "Created in $OUT:"

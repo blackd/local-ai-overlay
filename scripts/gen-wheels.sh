@@ -37,6 +37,7 @@ for w in "$WORK"/wheels/*.whl; do
 	esac
 done
 
+echo ">>> packing the wheels"
 tar -C "$WORK" -cJf "$OUT/${FAMILY}-${VERSION}-wheels.tar.xz" wheels
 echo "Created in $OUT:"
 ls -lh "$OUT/${FAMILY}-${VERSION}-wheels.tar.xz"

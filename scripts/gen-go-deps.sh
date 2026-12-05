@@ -17,6 +17,8 @@ OUTFILE="${3:?usage: gen-go-deps.sh <module-dir> <cache-parent> <out-tarball>}"
 # runner image gets bumped, not fetch a compiler from the network.
 export GOTOOLCHAIN=local
 
+echo ">>> downloading the Go module cache of $(basename "$MODDIR")"
 ( cd "$MODDIR" && GOMODCACHE="$PARENT/go-mod" go mod download -modcacherw )
 chmod -R u+w "$PARENT/go-mod"
+echo ">>> packing the Go module cache"
 XZ_OPT='-T0 -9' tar -C "$PARENT" -acf "$OUTFILE" go-mod
