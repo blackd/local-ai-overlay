@@ -12,8 +12,8 @@
 # LocalAI's own builds. Revisit both at later bumps.
 #
 # The LocalAI backend dir may carry patches/*.patch for the engine
-# (loud-fail git apply in its Makefile) — EMPTY at this release; at
-# bumps check for new ones and eapply them onto sources/vllm.cpp.
+# (loud-fail git apply in its Makefile); src_prepare replays them
+# onto sources/vllm.cpp.
 
 EAPI=8
 
@@ -21,7 +21,7 @@ inherit cmake go-module local-ai-backend
 
 # The vllm.cpp commit this LocalAI release builds against. Source of truth:
 # backend/go/vllm-cpp/Makefile (VLLM_CPP_VERSION) at the release tag.
-VLLM_COMMIT="52c291adf170c4b761c7e3f973ad7931305beef0"
+VLLM_COMMIT="7b5a69dd4566677698f2a5158b7c9c4696668a47"
 
 DESCRIPTION="LocalAI text-generation backend (vllm.cpp gRPC server)"
 HOMEPAGE="https://localai.io https://github.com/mudler/LocalAI"
@@ -51,6 +51,12 @@ src_unpack() {
 }
 
 src_prepare() {
+	# Upstream's engine patches, applied the way its Makefile does
+	# (first one at 5.2.0: the olala_ops unused-this-capture fix).
+	pushd "${CMAKE_USE_DIR}" >/dev/null || die
+	eapply "${S}"/patches/*.patch
+	popd >/dev/null || die
+
 	# Upstream's abi-check: govllmcpp.go mirrors vllm.h structs by hand;
 	# without this a drifted pin surfaces only at runtime, at model load.
 	local engine backend

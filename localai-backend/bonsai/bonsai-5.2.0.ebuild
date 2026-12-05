@@ -36,7 +36,7 @@ inherit local-ai-ggml
 # The PrismML llama.cpp (prism branch) commit LocalAI v4.9.0 pins.
 # Source of truth: backend/cpp/bonsai/Makefile (BONSAI_VERSION) at the
 # upstream release tag — NOT the auto-bumped pin on master.
-BONSAI_COMMIT="9d9efeadbdd1d77458d98717a96fbfa3a016e159"
+BONSAI_COMMIT="ba8becbe83fc7026ead9775f9f9696b576f64417"
 
 DESCRIPTION="LocalAI text-generation backend for 1-bit/ternary models (Bonsai fork of llama.cpp)"
 SRC_URI="
