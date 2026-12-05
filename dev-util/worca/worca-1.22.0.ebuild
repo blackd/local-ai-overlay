@@ -10,41 +10,63 @@
 # upstream's release build (CLI, server, prebuilt UI, agents, skills),
 # installed with its production dependencies from the shrinkwrap.
 #
-# Two optional dependencies are special: node-pty ships prebuilt addons
+# Three optional dependencies are special: node-pty ships prebuilt addons
 # for macOS and Windows only, so it is compiled here against the system
 # node headers; ffmpeg-static exists to download an ffmpeg binary at
-# install time and is left out, worca falls through to ffmpeg on PATH.
+# install time and is left out, worca falls through to ffmpeg on PATH;
+# @napi-rs/keyring ships only prebuilt napi cdylibs, so it is rebuilt
+# from its pinned Rust source (KEYRING_PV below).
 
 EAPI=8
 
+# The crate graph comes as a vendor tarball under cargo_home/gentoo
+# (the eclass's crate-tarball form), not as individual CRATES.
+CRATES=""
+RUST_MIN_VER="1.85.0"
+
 PYTHON_COMPAT=( python3_{12..14} )
 
-inherit optfeature python-any-r1
+inherit cargo optfeature python-any-r1
 
 # The production node_modules live as a release asset on this
 # repository, tagged worca-v<version>.
 WORCA_DISTFILES="https://git.ipnmod.org/packages/local-ai-overlay/releases/download/worca-v${PV}"
+
+# The @napi-rs/keyring version worca's shrinkwrap pins. Its npm packages
+# carry only prebuilt .node cdylibs; the source lives in its own repo.
+KEYRING_PV="2.1.2"
 
 DESCRIPTION="Workflow orchestration for coding agents, each run on its own git branch"
 HOMEPAGE="https://github.com/worca-org/worca https://www.npmjs.com/package/@worca/app"
 SRC_URI="
 	https://registry.npmjs.org/@worca/app/-/app-${PV}.tgz -> ${P}.npm.tgz
 	${WORCA_DISTFILES}/${P}-node_modules.tar.xz
+	https://github.com/Brooooooklyn/keyring-node/archive/refs/tags/v${KEYRING_PV}.tar.gz -> keyring-node-${KEYRING_PV}.tar.gz
+	${WORCA_DISTFILES}/keyring-node-${KEYRING_PV}-crates.tar.xz
 "
 S="${WORKDIR}/package"
 
 LICENSE="MIT"
+# The keyring cdylib's crate graph (Apache/MIT duals, unicode-ident),
+# and the libdbus copy its libdbus-sys crate compiles in unless the
+# system one is linked (libdbus is AFL-2.1 or GPL-2 dual-licensed).
+LICENSE+=" Apache-2.0 Unicode-3.0 !system-libdbus? ( || ( AFL-2.1 GPL-2 ) )"
 SLOT="0"
 KEYWORDS="~amd64"
+IUSE="system-libdbus"
 
 RDEPEND="
 	>=net-libs/nodejs-22.19
 	dev-vcs/git
+	system-libdbus? ( sys-apps/dbus )
 "
+DEPEND="system-libdbus? ( sys-apps/dbus )"
 # npm for the node-pty rebuild (node-gyp ships with it), python for node-gyp.
+# The cargo eclass brings the rust toolchain for the keyring cdylib.
 BDEPEND="
 	${PYTHON_DEPS}
 	net-libs/nodejs[npm]
+	system-libdbus? ( virtual/pkgconfig )
 "
 
 WORCA_DIR="/usr/lib/node_modules/@worca/app"
@@ -54,6 +76,28 @@ src_unpack() {
 	# The dependency tree unpacks into the package itself.
 	cd "${S}" || die
 	unpack "${P}-node_modules.tar.xz"
+	# The keyring source, its crates into ${ECARGO_VENDOR}, and the
+	# cargo config pointing at them.
+	cd "${WORKDIR}" || die
+	unpack "keyring-node-${KEYRING_PV}.tar.gz"
+	unpack "keyring-node-${KEYRING_PV}-crates.tar.xz"
+	cargo_gen_config
+}
+
+src_prepare() {
+	default
+
+	pushd "${WORKDIR}/keyring-node-${KEYRING_PV}" >/dev/null || die
+	# Portage strips and keeps the debug info; cargo must not pre-empt it.
+	grep -q '^strip *= *"symbols"$' Cargo.toml || die "strip setting not found in Cargo.toml"
+	sed -i '/^strip *= *"symbols"$/d' Cargo.toml || die
+	if use system-libdbus; then
+		# Drop the feature that compiles libdbus-sys' bundled libdbus
+		# into the module; the crate then links the system one.
+		grep -q '"crypto-rust", "vendored"' Cargo.toml || die "vendored feature not found in Cargo.toml"
+		sed -i 's/"crypto-rust", "vendored"/"crypto-rust"/' Cargo.toml || die
+	fi
+	popd >/dev/null || die
 }
 
 src_compile() {
@@ -74,6 +118,15 @@ src_compile() {
 	local build=node_modules/node-pty/build
 	find "${build}" -mindepth 1 -maxdepth 1 ! -name Release -exec rm -r {} + || die
 	find "${build}"/Release -mindepth 1 -maxdepth 1 ! -name '*.node' ! -name spawn-helper -exec rm -r {} + || die
+
+	# The keyring cdylib: upstream's napi build step is cargo plus the
+	# rename below. The node_modules tarball ships the platform package
+	# without npm's prebuilt .node; this build provides it.
+	pushd "${WORKDIR}/keyring-node-${KEYRING_PV}" >/dev/null || die
+	cargo_src_configure
+	cargo_src_compile
+	popd >/dev/null || die
+	cp "${WORKDIR}/keyring-node-${KEYRING_PV}/target/release/libnapi_keyring.so" node_modules/@napi-rs/keyring-linux-x64-gnu/keyring.linux-x64-gnu.node || die
 }
 
 src_install() {

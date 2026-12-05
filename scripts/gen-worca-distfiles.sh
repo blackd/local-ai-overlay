@@ -19,7 +19,23 @@ curl -fsSL "https://registry.npmjs.org/@worca/app/-/app-${VERSION}.tgz" | tar -x
 cd package
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 rm -rf node_modules/ffmpeg-static
+# The ebuild rebuilds the keyring native module from source; ship its
+# platform package without npm's prebuilt cdylib.
+rm -f node_modules/@napi-rs/keyring-linux-x64-gnu/*.node
+echo ">>> packing node_modules"
 tar -cJf "$OUT/worca-${VERSION}-node_modules.tar.xz" node_modules
 
+# The keyring build inputs: the pinned source tag's locked crate graph,
+# vendored into the cargo eclass's crate-tarball layout (cargo vendor
+# writes the .cargo-checksum.json files the eclass needs).
+KEYRING_VERSION=2.1.2
+cd "$WORK"
+echo ">>> fetching keyring-node v${KEYRING_VERSION}"
+curl -fsSL "https://github.com/Brooooooklyn/keyring-node/archive/refs/tags/v${KEYRING_VERSION}.tar.gz" | tar -xz
+cd "keyring-node-${KEYRING_VERSION}"
+cargo vendor --locked "$WORK/cargo_home/gentoo"
+echo ">>> packing the keyring crates"
+XZ_OPT='-T0 -9' tar -C "$WORK" -acf "$OUT/keyring-node-${KEYRING_VERSION}-crates.tar.xz" cargo_home
+
 echo "Created in $OUT:"
-ls -lh "$OUT/worca-${VERSION}"-*
+ls -lh "$OUT/worca-${VERSION}"-* "$OUT/keyring-node-${KEYRING_VERSION}"-*
