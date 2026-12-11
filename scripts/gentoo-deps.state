@@ -1,9 +1,9 @@
-dev-lang/go 1.27.4
+dev-lang/go 1.27.5
 net-libs/grpc 1.85.1
 dev-libs/protobuf 34.2
 dev-cpp/abseil-cpp 20260107.1
-net-libs/nodejs 26.14.0-r1
-net-misc/curl 8.23.0-r1
+net-libs/nodejs 26.15.0
+net-misc/curl 8.24.0
 sci-libs/openblas 0.3.34
 media-libs/shaderc 2026.4
 sci-ml/pytorch 2.15.0
