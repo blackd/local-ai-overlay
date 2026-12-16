@@ -32,7 +32,7 @@ RDEPEND="
 	acct-user/dagu
 "
 BDEPEND="
-	>=dev-lang/go-1.27.4
+	>=dev-lang/go-1.27.5
 	net-libs/nodejs[npm]
 "
 
@@ -44,9 +44,9 @@ src_compile() {
 	# Upstream's `make cp-assets`: the bundle is embedded via go:embed.
 	cp -R ui/dist/. internal/service/frontend/assets/ || die
 
-	# Mirrors upstream's `make bin`; BUILD_VERSION comes from git there,
-	# which the tarball lacks.
-	ego build -ldflags "-X 'main.version=v${PV}'" -o dagu ./cmd
+	# Mirrors upstream's `make bin`; BUILD_VERSION comes from git there
+	# (unprefixed since 2.29), which the tarball lacks.
+	ego build -ldflags "-X 'main.version=${PV}'" -o dagu ./cmd
 }
 
 src_install() {
