@@ -67,7 +67,7 @@ RDEPEND+="
 		dev-python/einops[${PYTHON_USEDEP}]
 		dev-python/inflect[${PYTHON_USEDEP}]
 		dev-python/kaldifst[${PYTHON_USEDEP}]
-		dev-python/librosa[${PYTHON_USEDEP}]
+		>=dev-python/librosa-1.1.0[${PYTHON_USEDEP}]
 		dev-python/pillow[${PYTHON_USEDEP}]
 		dev-python/pyahocorasick[${PYTHON_USEDEP}]
 		dev-python/pydantic[${PYTHON_USEDEP}]

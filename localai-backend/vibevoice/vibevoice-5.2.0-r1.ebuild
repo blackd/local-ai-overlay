@@ -51,7 +51,7 @@ RDEPEND+="
 	sci-ml/transformers[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/accelerate[${PYTHON_SINGLE_USEDEP}]
 	$(python_gen_cond_dep '
-		dev-python/librosa[${PYTHON_USEDEP}]
+		>=dev-python/librosa-1.1.0[${PYTHON_USEDEP}]
 		dev-python/soundfile[${PYTHON_USEDEP}]
 		dev-python/tqdm[${PYTHON_USEDEP}]
 	')

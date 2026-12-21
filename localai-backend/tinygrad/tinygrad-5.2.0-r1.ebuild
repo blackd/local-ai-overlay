@@ -69,7 +69,7 @@ RDEPEND+="
 	$(python_gen_cond_dep '
 		<sci-ml/tinygrad-0.13[${PYTHON_USEDEP}]
 		>=dev-python/jinja2-3.1.0[${PYTHON_USEDEP}]
-		dev-python/librosa[${PYTHON_USEDEP}]
+		>=dev-python/librosa-1.1.0[${PYTHON_USEDEP}]
 		dev-python/pillow[${PYTHON_USEDEP}]
 		dev-python/soundfile[${PYTHON_USEDEP}]
 		dev-python/tiktoken[${PYTHON_USEDEP}]
