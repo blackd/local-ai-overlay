@@ -75,10 +75,10 @@ inherit local-ai-backend python-single-r1
 # (tinygrad's device selection). Set it before
 # local-ai-python_install_meta runs.
 
-LOCAL_AI_PYTHON_DISTFILES="https://git.ipnmod.org/packages/local-ai-overlay/releases/download/${PN}-v${PVR}"
+LOCAL_AI_PYTHON_DISTFILES="https://git.ipnmod.org/packages/local-ai-overlay/releases/download/${PN}-v${PV}"
 
 SRC_URI="${LOCAL_AI_SRC_URI}"
-[[ -z ${LOCAL_AI_PYTHON_NO_VENV} ]] && SRC_URI+=" ${LOCAL_AI_PYTHON_DISTFILES}/${PN}-${PVR}-wheels.tar.xz"
+[[ -z ${LOCAL_AI_PYTHON_NO_VENV} ]] && SRC_URI+=" ${LOCAL_AI_PYTHON_DISTFILES}/${PN}-${PV}-wheels.tar.xz"
 S="${WORKDIR}/LocalAI-${PV}/backend/python/${PN}"
 
 SLOT="0"
@@ -128,7 +128,7 @@ DEPEND="${RDEPEND}"
 
 local-ai-python_src_unpack() {
 	unpack "localai-${PV}.tar.gz"
-	[[ -z ${LOCAL_AI_PYTHON_NO_VENV} ]] && unpack "${PN}-${PVR}-wheels.tar.xz"
+	[[ -z ${LOCAL_AI_PYTHON_NO_VENV} ]] && unpack "${PN}-${PV}-wheels.tar.xz"
 }
 
 local-ai-python_src_compile() {
