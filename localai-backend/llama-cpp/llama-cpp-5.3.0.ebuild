@@ -29,6 +29,13 @@ inherit local-ai-ggml
 # backend/cpp/llama-cpp/Makefile (LLAMA_VERSION) at the upstream release tag.
 LLAMA_COMMIT="80ca635e13fe0baadbb82861e5937b0400ce7ba2"
 
+# The llama.cpp pin compiles Vulkan shaders at runtime through an
+# embedded shaderc that its build downloads and builds from source.
+# The patch rewires ggml-vulkan::shaderc to the system shaderc and
+# SPIRV-Tools shared libraries instead (the glue uses only their
+# public APIs, and the pin targets the same v2026.4 the tree ships).
+PATCHES=( "${FILESDIR}/llama-cpp-system-shaderc.patch" )
+
 DESCRIPTION="LocalAI text-generation backend (llama.cpp gRPC server)"
 SRC_URI="
 	${LOCAL_AI_SRC_URI}
@@ -46,6 +53,10 @@ RESTRICT="!test? ( test )"
 
 RDEPEND+="
 	dev-cpp/abseil-cpp:=
+	vulkan? (
+		>=media-libs/shaderc-2026.4
+		dev-util/spirv-tools
+	)
 	dev-libs/protobuf:=
 	net-libs/grpc:=
 "
