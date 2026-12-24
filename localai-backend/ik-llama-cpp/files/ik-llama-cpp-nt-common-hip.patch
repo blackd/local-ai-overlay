@@ -1,10 +1,5 @@
-The fork's new iq3_nt/iq4_nt quant headers include the CUDA runtime
-headers unconditionally, which do not exist in a HIP build. Route
-through vendors/hip.h instead, exactly as common.cuh does. Drop when
-upstream guards the includes itself.
-
---- a/llama.cpp/ggml/src/ggml-cuda/nt4-common.cuh
-+++ b/llama.cpp/ggml/src/ggml-cuda/nt4-common.cuh
+--- a/ggml/src/ggml-cuda/nt4-common.cuh
++++ b/ggml/src/ggml-cuda/nt4-common.cuh
 @@ -1,7 +1,11 @@
  #pragma once
 +#if defined(GGML_USE_HIPBLAS)
