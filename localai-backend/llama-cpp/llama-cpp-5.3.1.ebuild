@@ -92,6 +92,13 @@ src_prepare() {
 	# The gRPC glue links the system abseil stack (see the eclass helper).
 	local-ai-backend_bump_cxx20 "${S}/tools/grpc-server/CMakeLists.txt"
 
+	# path::u8string() returns std::u8string under that C++20, while
+	# upstream builds the glue as C++17. The bytes are identical UTF-8
+	# on Linux either way.
+	einfo "Replacing path::u8string() calls in the gRPC glue"
+	find "${S}/tools/grpc-server" \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/\.u8string()/.string()/g' {} + || die
+	grep -rq '\.u8string()' "${S}/tools/grpc-server" && die "u8string sed left occurrences"
+
 	local-ai-ggml_src_prepare
 }
 
