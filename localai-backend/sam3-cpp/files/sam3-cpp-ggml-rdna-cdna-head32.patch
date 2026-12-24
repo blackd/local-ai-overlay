@@ -1,0 +1,32 @@
+The ggml fork adds head-size-32 fattn-MMA instances for SAM3 but only
+gives them ampere config rows: on HIP the RDNA/CDNA tables return a
+zeroed config and every static assert in the kernel fails. Add the
+missing rows the same way the fork built its ampere ones, as the
+40-rows with the nbatch columns at DKQ/2. Drop when upstream catches up.
+
+--- a/sources/sam3.cpp/ggml/src/ggml-cuda/fattn-mma-f16.cuh
++++ b/sources/sam3.cpp/ggml/src/ggml-cuda/fattn-mma-f16.cuh
+@@ -146,6 +146,11 @@
+ }
+
+ static constexpr __host__ __device__ fattn_mma_config ggml_cuda_fattn_mma_get_config_rdna(const int DKQ, const int DV, const int ncols) {
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32,  8, 128, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 16, 128, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 32, 128, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 64, 128, 2,  64,  16,  16,  16, 1, true);
++
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40,  8, 128, 2,  64,  24,  24,  24, 1, true);
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40, 16, 128, 2,  64,  24,  24,  24, 1, true);
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40, 32, 128, 2,  64,  24,  24,  24, 1, true);
+@@ -208,6 +213,11 @@
+ }
+
+ static constexpr __host__ __device__ fattn_mma_config ggml_cuda_fattn_mma_get_config_cdna(const int DKQ, const int DV, const int ncols) {
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32,  8, 256, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 16, 256, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 32, 256, 2,  64,  16,  16,  16, 1, true);
++    GGML_CUDA_FATTN_MMA_CONFIG_CASE( 32,  32, 64, 256, 2,  64,  16,  16,  16, 1, true);
++
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40,  8, 256, 2,  64,  24,  24,  24, 1, true);
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40, 16, 256, 2,  64,  24,  24,  24, 1, true);
+     GGML_CUDA_FATTN_MMA_CONFIG_CASE( 40,  40, 32, 256, 2,  64,  24,  24,  24, 1, true);
