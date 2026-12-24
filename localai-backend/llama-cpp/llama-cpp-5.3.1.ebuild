@@ -97,7 +97,7 @@ src_prepare() {
 	# on Linux either way.
 	einfo "Replacing path::u8string() calls in the gRPC glue"
 	find "${S}/tools/grpc-server" \( -name '*.cpp' -o -name '*.h' \) -exec sed -i 's/\.u8string()/.string()/g' {} + || die
-	grep -rq '\.u8string()' "${S}/tools/grpc-server" && die "u8string sed left occurrences"
+	grep -rq --include='*.cpp' --include='*.h' '\.u8string()' "${S}/tools/grpc-server" && die "u8string sed left occurrences"
 
 	local-ai-ggml_src_prepare
 }
