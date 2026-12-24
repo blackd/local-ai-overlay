@@ -30,6 +30,7 @@ IK_LLAMA_COMMIT="791709b2e9d96893341377c41ade4d3a9653f7b9"
 PATCHES=(
 	"${FILESDIR}/ik-llama-cpp-nt-common-hip.patch"
 	"${FILESDIR}/ik-llama-cpp-nt-mmvq-dp4a.patch"
+	"${FILESDIR}/ik-llama-cpp-shfl-sync-default-width.patch"
 )
 
 DESCRIPTION="LocalAI text-generation backend (ik_llama.cpp gRPC server)"
