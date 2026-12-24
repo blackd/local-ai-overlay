@@ -11,7 +11,7 @@ inherit cmake flag-o-matic local-ai-backend local-ai-rocm toolchain-funcs
 
 # The audio.cpp commit this LocalAI release builds against. Source of truth:
 # backend/cpp/audio-cpp/Makefile (AUDIO_CPP_VERSION) at the release tag.
-AUDIOCPP_COMMIT="f7698a7c497731b95a5101d28bfcda32e2c3c9d9"
+AUDIOCPP_COMMIT="5d77d398327792cd04cfca0c18ab6fa2334d57a3"
 
 DESCRIPTION="LocalAI audio backend (audio.cpp gRPC server)"
 HOMEPAGE="https://localai.io https://github.com/mudler/LocalAI"

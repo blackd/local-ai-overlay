@@ -17,7 +17,7 @@ inherit local-ai-ggml-go
 # The whisper.cpp commit LocalAI v4.9.0 builds against. Source of truth:
 # backend/go/whisper/Makefile (WHISPER_CPP_VERSION) at the upstream
 # release tag.
-WHISPER_COMMIT="197887742188b0ca0368e350b6815e57a80e1375"
+WHISPER_COMMIT="c331e9ca30b539cb5104150cabd654b6d6cd011c"
 
 DESCRIPTION="LocalAI speech-to-text backend (whisper.cpp gRPC server)"
 SRC_URI="

@@ -27,7 +27,7 @@ inherit local-ai-ggml
 
 # The llama.cpp commit this LocalAI release builds against. Source of truth:
 # backend/cpp/llama-cpp/Makefile (LLAMA_VERSION) at the upstream release tag.
-LLAMA_COMMIT="a4e5552dbbb8128d5a3335b7dafba40a45a24eac"
+LLAMA_COMMIT="80ca635e13fe0baadbb82861e5937b0400ce7ba2"
 
 DESCRIPTION="LocalAI text-generation backend (llama.cpp gRPC server)"
 SRC_URI="

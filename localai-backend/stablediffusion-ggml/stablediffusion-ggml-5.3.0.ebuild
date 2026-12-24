@@ -24,7 +24,7 @@ inherit local-ai-ggml-go
 # truth: backend/go/stablediffusion-ggml/Makefile
 # (STABLEDIFFUSION_GGML_VERSION) at the upstream release tag; the ggml pin
 # is that commit's submodule gitlink (leejet's ggml fork).
-SD_COMMIT="f036d778c08c8dc7173adda072848cd89f22e47f"
+SD_COMMIT="6f3aac65c75655a78a07201433b9410a669f3040"
 GGML_COMMIT="5db9ef67837ac4595b7d1470ef8070bf6c69b0f3"
 
 DESCRIPTION="LocalAI image-generation backend (stable-diffusion.cpp gRPC server)"

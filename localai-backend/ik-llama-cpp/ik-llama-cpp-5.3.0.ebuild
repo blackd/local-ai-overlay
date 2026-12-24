@@ -25,7 +25,7 @@ inherit local-ai-ggml
 
 # The ik_llama.cpp commit this LocalAI release builds against. Source of truth:
 # backend/cpp/ik-llama-cpp/Makefile (IK_LLAMA_VERSION) at the release tag.
-IK_LLAMA_COMMIT="0ca5f15b31c296215f49ed1f48c98bb59b9382ef"
+IK_LLAMA_COMMIT="791709b2e9d96893341377c41ade4d3a9653f7b9"
 
 DESCRIPTION="LocalAI text-generation backend (ik_llama.cpp gRPC server)"
 SRC_URI="

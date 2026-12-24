@@ -18,8 +18,8 @@ inherit local-ai-ggml-go
 # backend/go/sam3-cpp/Makefile (SAM3_VERSION) at the upstream release
 # tag; the ggml pin is that commit's submodule gitlink (PABannier's
 # ggml fork).
-SAM3_COMMIT="416186c501d060df7ca02989d49b38080f5f81f3"
-GGML_COMMIT="331b9cba52b23d895bc4ad218c007eb5e667540f"
+SAM3_COMMIT="f7ff7d03b912ecbaec51c3c109372e2968044ae7"
+GGML_COMMIT="bce2c1a95b537e5eeca70e338ff24e59af8ad8e3"
 
 DESCRIPTION="LocalAI image-segmentation backend (sam3.cpp gRPC server)"
 SRC_URI="
