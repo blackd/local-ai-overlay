@@ -27,7 +27,10 @@ inherit local-ai-ggml
 # backend/cpp/ik-llama-cpp/Makefile (IK_LLAMA_VERSION) at the release tag.
 IK_LLAMA_COMMIT="791709b2e9d96893341377c41ade4d3a9653f7b9"
 
-PATCHES=( "${FILESDIR}/ik-llama-cpp-nt-common-hip.patch" )
+PATCHES=(
+	"${FILESDIR}/ik-llama-cpp-nt-common-hip.patch"
+	"${FILESDIR}/ik-llama-cpp-nt-mmvq-dp4a.patch"
+)
 
 DESCRIPTION="LocalAI text-generation backend (ik_llama.cpp gRPC server)"
 SRC_URI="
