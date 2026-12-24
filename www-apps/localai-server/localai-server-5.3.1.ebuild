@@ -23,7 +23,7 @@ pkg_setup() {
 # Commit hash the upstream release tag points at. Embedded into the
 # binary (internal.Commit) so `local-ai --version` reports the same build
 # metadata as upstream's official builds.
-LOCAL_AI_COMMIT="bfb4ca2fdfa29b021ba4c68add3e470ab1cdc2bb"
+LOCAL_AI_COMMIT="70f6c9233660a8ffca77c61b27b17b7f6ef3e0e5"
 
 DESCRIPTION="Self-hosted, OpenAI-compatible AI server (core, without inference backends)"
 HOMEPAGE="https://localai.io https://github.com/mudler/LocalAI"
