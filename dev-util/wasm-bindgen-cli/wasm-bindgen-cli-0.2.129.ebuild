@@ -1,0 +1,286 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+# CRATES from the published crate's own Cargo.lock (what cargo install
+# --locked uses). Slotted per version: consumers pin the exact CLI that
+# matches their project's wasm-bindgen crate, several in parallel.
+
+EAPI=8
+
+CRATES="
+	adler2@2.0.1
+	aho-corasick@1.1.5
+	alloc-no-stdlib@2.0.4
+	alloc-stdlib@0.2.4
+	android_system_properties@0.1.6
+	anstream@1.0.0
+	anstyle-parse@1.0.0
+	anstyle-query@1.1.5
+	anstyle-wincon@3.0.11
+	anstyle@1.0.14
+	anyhow@1.0.104
+	ascii@1.1.0
+	assert_cmd@2.2.2
+	autocfg@1.5.1
+	base64@0.13.1
+	base64@0.22.1
+	base64@0.23.1
+	base64ct@1.8.3
+	bitflags@1.3.2
+	bitflags@2.13.2
+	brotli-decompressor@5.0.3
+	bstr@1.13.1
+	buf_redux@0.8.4
+	bumpalo@3.20.3
+	bytes@1.12.1
+	cc@1.4.7
+	cfg-if@1.0.5
+	chrono@0.4.45
+	chunked_transfer@1.5.0
+	clap@4.6.7
+	clap_builder@4.6.7
+	clap_derive@4.6.7
+	clap_lex@1.1.1
+	colorchoice@1.0.5
+	core-foundation-sys@0.8.7
+	core-foundation@0.10.1
+	crc32fast@1.5.2
+	crossbeam-deque@0.8.8
+	crossbeam-epoch@0.9.21
+	crossbeam-utils@0.8.23
+	defmt-macros@1.1.1
+	defmt-parser@1.0.0
+	defmt@1.1.1
+	der@0.8.2
+	deranged@0.5.8
+	diff@0.1.13
+	difflib@0.4.0
+	displaydoc@0.2.7
+	either@1.18.0
+	env_filter@2.0.0
+	env_logger@0.11.11
+	equivalent@1.0.2
+	errno@0.3.14
+	fallible-iterator@0.3.0
+	fastrand@2.5.0
+	filetime@0.2.29
+	find-msvc-tools@0.1.13
+	flate2@1.1.10
+	float-cmp@0.10.0
+	foldhash@0.2.0
+	foreign-types-shared@0.1.1
+	foreign-types@0.3.2
+	form_urlencoded@1.2.2
+	futures-core@0.3.34
+	futures-macro@0.3.34
+	futures-task@0.3.34
+	futures-timer@3.0.4
+	futures-util@0.3.34
+	getrandom@0.2.17
+	getrandom@0.4.3
+	gimli@0.32.3
+	glob@0.3.4
+	hashbrown@0.16.1
+	hashbrown@0.17.1
+	heck@0.5.0
+	hermit-abi@0.5.3
+	http@1.5.0
+	httparse@1.10.1
+	httpdate@1.0.3
+	iana-time-zone-haiku@0.1.2
+	iana-time-zone@0.1.65
+	icu_collections@2.3.0
+	icu_locale_core@2.3.0
+	icu_normalizer@2.3.0
+	icu_normalizer_data@2.3.0
+	icu_properties@2.3.0
+	icu_properties_data@2.3.0
+	icu_provider@2.3.1
+	id-arena@2.3.0
+	idna@1.1.0
+	idna_adapter@1.2.2
+	indexmap@2.14.2
+	is_terminal_polyfill@1.70.2
+	itoa@1.0.18
+	jiff-core@0.1.1
+	jiff-static@0.2.37
+	jiff@0.2.37
+	js-sys@0.3.106
+	leb128@0.2.7
+	leb128fmt@0.1.0
+	libc@0.2.189
+	linux-raw-sys@0.12.1
+	litemap@0.8.3
+	log@0.4.34
+	memchr@2.8.3
+	mime@0.3.17
+	mime_guess@2.0.5
+	miniz_oxide@0.9.1
+	multipart@0.18.0
+	native-tls@0.2.18
+	normalize-line-endings@0.3.0
+	num-conv@0.2.2
+	num-traits@0.2.19
+	num_cpus@1.17.0
+	num_threads@0.1.7
+	once_cell@1.21.4
+	once_cell_polyfill@1.70.2
+	openssl-macros@0.1.1
+	openssl-probe@0.2.1
+	openssl-src@300.6.1+3.6.3
+	openssl-sys@0.9.117
+	openssl@0.10.81
+	pem-rfc7468@1.0.0
+	percent-encoding@2.3.2
+	pin-project-lite@0.2.17
+	pkg-config@0.3.34
+	portable-atomic-util@0.2.8
+	portable-atomic@1.15.0
+	potential_utf@0.1.6
+	powerfmt@0.2.0
+	ppv-lite86@0.2.21
+	predicates-core@1.0.10
+	predicates-tree@1.0.13
+	predicates@3.1.4
+	pretty_assertions@1.4.1
+	proc-macro-crate@3.5.0
+	proc-macro2@1.0.107
+	quick-error@1.2.3
+	quote@1.0.47
+	r-efi@6.0.0
+	rand@0.8.8
+	rand_chacha@0.3.1
+	rand_core@0.6.4
+	rayon-core@1.13.0
+	rayon@1.12.0
+	regex-automata@0.4.18
+	regex-syntax@0.8.11
+	regex@1.13.1
+	relative-path@1.9.3
+	ring@0.17.14
+	rouille@3.6.2
+	rstest@0.26.1
+	rstest_macros@0.26.1
+	rustc-demangle@0.1.28
+	rustc_version@0.4.1
+	rustix@1.1.5
+	rustls-pki-types@1.15.1
+	rustls-webpki@0.103.15
+	rustls@0.23.45
+	rustversion@1.0.23
+	safemem@0.3.3
+	schannel@0.1.29
+	security-framework-sys@2.17.0
+	security-framework@3.7.0
+	semver@1.0.28
+	serde@1.0.229
+	serde_core@1.0.229
+	serde_derive@1.0.229
+	serde_json@1.0.151
+	sha1_smol@1.0.1
+	shlex@1.3.0
+	shlex@2.0.1
+	simd-adler32@0.3.10
+	slab@0.4.12
+	smallvec@1.16.2
+	stable_deref_trait@1.2.1
+	strsim@0.11.1
+	subtle@2.6.1
+	syn@2.0.119
+	syn@3.0.6
+	synstructure@0.14.0
+	tempfile@3.27.0
+	termcolor@1.4.1
+	termtree@0.5.1
+	thiserror-impl@2.0.21
+	thiserror@2.0.21
+	threadpool@1.8.1
+	time-core@0.1.9
+	time@0.3.55
+	tiny_http@0.12.0
+	tinystr@0.8.4
+	toml_datetime@1.1.1+spec-1.1.0
+	toml_edit@0.25.15+spec-1.1.0
+	toml_parser@1.1.3+spec-1.1.0
+	twoway@0.1.8
+	unicase@2.9.0
+	unicode-ident@1.0.26
+	untrusted@0.9.0
+	ureq-proto@0.6.4
+	ureq@3.4.2
+	url@2.5.8
+	utf8-zero@0.8.1
+	utf8_iter@1.0.4
+	utf8parse@0.2.2
+	vcpkg@0.2.15
+	wait-timeout@0.2.1
+	walrus-macro@0.26.0
+	walrus@0.27.2
+	wasi@0.11.1+wasi-snapshot-preview1
+	wasm-bindgen-cli-support@0.2.129
+	wasm-bindgen-macro-support@0.2.129
+	wasm-bindgen-macro@0.2.129
+	wasm-bindgen-shared@0.2.129
+	wasm-bindgen-test-shared@0.2.129
+	wasm-bindgen@0.2.129
+	wasm-encoder@0.245.1
+	wasmparser@0.245.1
+	wasmprinter@0.245.1
+	webpki-root-certs@1.0.9
+	webpki-roots@1.0.9
+	winapi-util@0.1.11
+	windows-core@0.62.2
+	windows-implement@0.60.2
+	windows-interface@0.59.3
+	windows-link@0.2.1
+	windows-result@0.4.1
+	windows-strings@0.5.1
+	windows-sys@0.52.0
+	windows-sys@0.61.2
+	windows-targets@0.52.6
+	windows_aarch64_gnullvm@0.52.6
+	windows_aarch64_msvc@0.52.6
+	windows_i686_gnu@0.52.6
+	windows_i686_gnullvm@0.52.6
+	windows_i686_msvc@0.52.6
+	windows_x86_64_gnu@0.52.6
+	windows_x86_64_gnullvm@0.52.6
+	windows_x86_64_msvc@0.52.6
+	winnow@1.0.4
+	writeable@0.6.4
+	yansi@1.0.1
+	yoke-derive@0.8.3
+	yoke@0.8.3
+	zerocopy-derive@0.8.58
+	zerocopy@0.8.58
+	zerofrom-derive@0.1.8
+	zerofrom@0.1.8
+	zeroize@1.9.0
+	zerotrie@0.2.5
+	zerovec-derive@0.11.6
+	zerovec@0.11.8
+	zlib-rs@0.6.8
+	zmij@1.0.23
+"
+
+inherit cargo
+
+DESCRIPTION="Command line interface of the #[wasm_bindgen] attribute and project"
+HOMEPAGE="https://wasm-bindgen.github.io/wasm-bindgen/"
+SRC_URI="
+	https://static.crates.io/crates/${PN}/${P}.crate -> ${P}.tar.gz
+	${CARGO_CRATE_URIS}
+"
+
+LICENSE="|| ( Apache-2.0 MIT )"
+# Dependent crate licenses
+LICENSE+=" Apache-2.0 BSD CDLA-Permissive-2.0 ISC MIT Unicode-3.0 ZLIB"
+SLOT="${PV}"
+KEYWORDS="~amd64"
+
+QA_FLAGS_IGNORED="usr/lib/wasm-bindgen-cli/${PV}/bin/.*"
+
+src_install() {
+	exeinto /usr/lib/wasm-bindgen-cli/${PV}/bin
+	doexe target/release/wasm-bindgen target/release/wasm-bindgen-test-runner target/release/wasm2es6js
+}
