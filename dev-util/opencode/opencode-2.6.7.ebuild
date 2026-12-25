@@ -140,7 +140,7 @@ src_prepare() {
 	# The pty patch was written against the standalone repo whose root is
 	# this package dir; build.rs is byte-identical, so it applies from here.
 	pushd packages/process-daemon >/dev/null || die
-	eapply "${FILESDIR}/${P}-system-ghostty-vt.patch"
+	eapply "${FILESDIR}/${PN}-system-ghostty-vt.patch"
 	# Portage strips and keeps the debug info; cargo must not pre-empt it.
 	sed -i '/^strip = "symbols"$/d' Cargo.toml || die
 	if grep -q '^strip = ' Cargo.toml; then
