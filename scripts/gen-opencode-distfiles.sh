@@ -34,6 +34,10 @@ bun install --frozen-lockfile --ignore-scripts
 find . -name node_modules -type d -prune | sed 's|^\./||' > "$WORK/nm.list"
 tar -cJf "$OUT/opencode-${VERSION}-node_modules.tar.xz" -T "$WORK/nm.list"
 
+# The web UI's registry crates in the eclass crate-tarball format. The
+# git crates (rune, psychoscript) ride SRC_URI via GIT_CRATES instead.
+pycargoebuild -w -d "$WORK/crates" --crate-tarball-path "$OUT/opencode-${VERSION}-crates.tar.xz" packages/desktop/apps/web
+
 case "${VERSION}" in
 	1.*)
 		curl -fsSL https://models.dev/api.json -o "opencode-${VERSION}-models.json"
