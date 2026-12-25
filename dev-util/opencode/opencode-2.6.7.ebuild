@@ -202,7 +202,7 @@ QA_PREBUILT="usr/bin/opencode2"
 BDEPEND="
 	>=dev-lang/bun-bin-1.4.4
 	webui? (
-		app-shells/pwsh
+		virtual/pwsh
 		dev-lang/rust[rust_sysroots_wasm]
 		dev-util/binaryen
 		dev-util/wasm-bindgen-cli:0.2.129
