@@ -6,6 +6,7 @@
 		<name>Plamen K. Kosseff</name>
 	</maintainer>
 	<use>
+		<flag name="optimize-size">Build the web UI for the smallest wasm bundle (fat LTO, one codegen unit). The final compile phase then runs on one core. Only affects USE=webui.</flag>
 		<flag name="webui">Build and embed the Rune wasm browser UI for the web server mode</flag>
 	</use>
 	<upstream>

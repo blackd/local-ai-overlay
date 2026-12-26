@@ -192,7 +192,7 @@ LICENSE+=" Apache-2.0 Unicode-3.0"
 # the parallel command name upstream's 2.x package declares itself.
 SLOT="2"
 KEYWORDS="~amd64"
-IUSE="+webui"
+IUSE="+optimize-size +webui"
 
 # The compiled binary carries Bun's runtime with an appended bundle;
 # stripping would corrupt it.
@@ -266,6 +266,14 @@ src_compile() {
 		# wasm-bindgen must match the desktop Cargo.lock pin, wasm-opt on
 		# PATH keeps the script's binaryen auto-download path dead.
 		local -x PATH="${EPREFIX}/usr/lib/wasm-bindgen-cli/0.2.129/bin:${PATH}"
+		# web.ps1 sets fat LTO and one codegen unit only when these are
+		# absent. Thin LTO and codegen units sized to the CPU count cut
+		# the single-core tail, wasm-opt and the .br precompression
+		# still run.
+		if ! use optimize-size; then
+			local -x CARGO_PROFILE_RELEASE_LTO=thin
+			local -x CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$(get_nproc)
+		fi
 		pushd packages/desktop >/dev/null || die
 		# The first resolution against the eclass patch table rewrites
 		# the lock once (git sources become path patches). The script's
