@@ -42,7 +42,7 @@ tar -cJf "$OUT/opencode-${VERSION}-node_modules.tar.xz" -T "$WORK/nm.list"
 RUNE_COMMIT=$(sed -n 's|.*github.com/anomalyco/rune?rev=\([0-9a-f]*\)#.*|\1|p' packages/desktop/Cargo.lock | head -n 1)
 curl -fsSL "https://github.com/anomalyco/rune/archive/${RUNE_COMMIT}.tar.gz" -o "$WORK/rune.tar.gz"
 tar -xzf "$WORK/rune.tar.gz" -C "$WORK"
-pycargoebuild -w -d "$WORK/crates" --crate-tarball-path "$OUT/opencode-${VERSION}-crates.tar.xz" packages/desktop/apps/web packages/desktop/tools/terminal-wasm "$WORK/rune-${RUNE_COMMIT}" "$WORK/rune-${RUNE_COMMIT}/tools/mermaid-wasm" "$WORK/rune-${RUNE_COMMIT}/tools/spell-wasm"
+pycargoebuild -w -d "$WORK/crates" --crate-tarball-path "$OUT/opencode-${VERSION}-crates.tar.xz" packages/desktop/apps/web packages/desktop/tools/terminal-wasm "$WORK/rune-${RUNE_COMMIT}/crates/rune-cli" "$WORK/rune-${RUNE_COMMIT}/tools/mermaid-wasm" "$WORK/rune-${RUNE_COMMIT}/tools/spell-wasm"
 
 case "${VERSION}" in
 	1.*)
