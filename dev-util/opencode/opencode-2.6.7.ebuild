@@ -276,10 +276,23 @@ src_compile() {
 		fi
 		pushd packages/desktop >/dev/null || die
 		# The first resolution against the eclass patch table rewrites
-		# the lock once (git sources become path patches). The script's
-		# own cargo metadata runs with --locked, so settle the lock
-		# first with the same resolution, offline per the cargo config.
-		cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown --manifest-path Cargo.toml > /dev/null || die "cargo lock settle failed"
+		# each lock once: git sources become path patches, and unused
+		# patches are recorded as [[patch.unused]]. The script's cargo
+		# runs pass --locked, so settle every workspace it resolves:
+		# the desktop app and the companion builds (rune-cli,
+		# mermaid-wasm, spell-wasm, terminal-wasm).
+		local rune_root="${WORKDIR}/rune-591bc516d500b169855c176a50eab40f38c11dec"
+		local -a lock_manifests=(
+			Cargo.toml
+			tools/terminal-wasm/Cargo.toml
+			"${rune_root}/Cargo.toml"
+			"${rune_root}/tools/mermaid-wasm/Cargo.toml"
+			"${rune_root}/tools/spell-wasm/Cargo.toml"
+		)
+		local manifest
+		for manifest in "${lock_manifests[@]}"; do
+			cargo metadata --format-version 1 --manifest-path "${manifest}" > /dev/null || die "cargo lock settle failed for ${manifest}"
+		done
 		pwsh scripts/web.ps1 -NoServe || die "web UI build failed"
 		popd >/dev/null || die
 	fi
