@@ -267,6 +267,11 @@ src_compile() {
 		# PATH keeps the script's binaryen auto-download path dead.
 		local -x PATH="${EPREFIX}/usr/lib/wasm-bindgen-cli/0.2.129/bin:${PATH}"
 		pushd packages/desktop >/dev/null || die
+		# The first resolution against the eclass patch table rewrites
+		# the lock once (git sources become path patches). The script's
+		# own cargo metadata runs with --locked, so settle the lock
+		# first with the same resolution, offline per the cargo config.
+		cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown --manifest-path Cargo.toml > /dev/null || die "cargo lock settle failed"
 		pwsh scripts/web.ps1 -NoServe || die "web UI build failed"
 		popd >/dev/null || die
 	fi
