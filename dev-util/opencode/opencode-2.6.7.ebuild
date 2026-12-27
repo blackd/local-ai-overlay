@@ -271,6 +271,14 @@ RDEPEND="
 	sys-apps/ripgrep
 "
 
+pkg_setup() {
+	# `inherit cargo zig` leaves linux-info (via zig-utils) as the
+	# last eclass exporting pkg_setup, displacing rust_pkg_setup and
+	# its CARGO/RUSTC exports. Run both.
+	linux-info_pkg_setup
+	rust_pkg_setup
+}
+
 src_unpack() {
 	unpack "${P}.tar.gz"
 	# node_modules unpacks across the workspace tree (rooted at the repo
