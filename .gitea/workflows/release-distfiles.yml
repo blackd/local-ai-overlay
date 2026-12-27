@@ -65,4 +65,5 @@ jobs:
           bash scripts/manifest-and-push.sh $(family_dirs "${{ steps.fam.outputs.family }}")
       - name: "Consume the trigger tag"
         if: "always() && startsWith(github.ref, 'refs/tags/')"
-        run: curl -s -X DELETE -H "Authorization: token ${{ github.token }}" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tags/${GITHUB_REF_NAME}"
+        run: |
+          curl -s -X DELETE -H "Authorization: token ${{ github.token }}" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tags/${GITHUB_REF_NAME}"
