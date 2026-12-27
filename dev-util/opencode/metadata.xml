@@ -6,6 +6,8 @@
 		<name>Plamen K. Kosseff</name>
 	</maintainer>
 	<use>
+		<flag name="desktop">Build the native Rune desktop client (opencode-desktop)</flag>
+		<flag name="office-view">Office file previews in the desktop client, served by the dev-util/opencode-office-engine sidecar</flag>
 		<flag name="optimize-size">Build the web UI for the smallest wasm bundle (fat LTO, one codegen unit). The final compile phase then runs on one core. Only affects USE=webui.</flag>
 		<flag name="webui">Build and embed the Rune wasm browser UI for the web server mode</flag>
 	</use>

@@ -212,7 +212,7 @@ declare -A ZBS_DEPENDENCIES=(
 	[zigimg-0.1.0-8_eo2ri_FwBqF5UYiggLz4IGjHJO_n9-B6gT9Ayqg8G4.tar.gz]='https://github.com/sergot/zigimg/archive/c701c9f99779d7ddf594dcc6da8f858fd277d61f.tar.gz'
 )
 
-inherit cargo zig
+inherit cargo desktop xdg zig
 
 # Dependency tarballs live as release assets on the overlay repository,
 # one release per opencode version, tagged opencode-v<version>.
@@ -228,6 +228,7 @@ SRC_URI="
 		https://github.com/ghostty-org/ghostty/archive/83fb95624b0439ee660c2679b43b38c8b63769cd.tar.gz -> ghostty-83fb95624b0439ee660c2679b43b38c8b63769cd.tar.gz
 		${ZBS_DEPENDENCIES_SRC_URI}
 	)
+	desktop? ( ${OPENCODE_DISTFILES}/${PN}-${PV}-crates.tar.xz )
 	${CARGO_CRATE_URIS}
 "
 S="${WORKDIR}/opencode-${PV}"
@@ -240,7 +241,8 @@ LICENSE+=" Apache-2.0 Unicode-3.0"
 # the parallel command name upstream's 2.x package declares itself.
 SLOT="2"
 KEYWORDS="~amd64"
-IUSE="+optimize-size +webui"
+IUSE="+desktop office-view +optimize-size +webui"
+REQUIRED_USE="office-view? ( desktop )"
 
 # The compiled binary carries Bun's runtime with an appended bundle;
 # stripping would corrupt it.
@@ -261,7 +263,7 @@ BDEPEND="
 	)
 "
 
-DEPEND="dev-libs/libghostty-vt"
+DEPEND=">=dev-libs/libghostty-vt-1.4.0_pre20261027"
 
 # GURU's dev-util/opencode-bin installs the same /usr/bin/opencode, the
 # retired dev-util/opencode-pty the same /usr/bin/opencode-pty.
@@ -269,6 +271,18 @@ RDEPEND="
 	!dev-util/opencode-bin
 	!dev-util/opencode-pty
 	sys-apps/ripgrep
+	desktop? (
+		dev-libs/glib
+		dev-libs/wayland
+		dev-util/opencode-browser-engine
+		media-libs/fontconfig
+		media-libs/freetype
+		media-libs/vulkan-loader
+		x11-libs/libX11
+		x11-libs/libxcb
+		x11-libs/libxkbcommon[X]
+	)
+	office-view? ( dev-util/opencode-office-engine )
 "
 
 pkg_setup() {
@@ -287,7 +301,9 @@ src_unpack() {
 	unpack "${P}-node_modules.tar.xz"
 	cd "${WORKDIR}" || die
 	# The web UI's registry crates, pre-vendored in the eclass layout.
-	use webui && unpack "${PN}-${PV}-crates.tar.xz"
+	if use webui || use desktop; then
+		unpack "${PN}-${PV}-crates.tar.xz"
+	fi
 	# The GIT_CRATES repo trees: cargo loads the patch table on every
 	# run, so the patch paths must exist for all cargo invocations.
 	local archive
@@ -324,6 +340,13 @@ src_prepare() {
 		die "strip setting still in Cargo.toml"
 	fi
 	popd >/dev/null || die
+	# Release builds compile the engine download source to the empty
+	# string (no OPENCODE_RUNE_BUILD_CHANNEL) and only start sidecars
+	# from the per-user install dir. These patches make the desktop
+	# find the system sidecar packages first, so nothing is ever
+	# downloaded or user-installed.
+	eapply "${FILESDIR}/${PN}-system-browser-engine.patch"
+	eapply "${FILESDIR}/${PN}-system-office-engine.patch"
 	default
 }
 
@@ -377,6 +400,19 @@ src_compile() {
 		popd >/dev/null || die
 	fi
 
+	if use desktop; then
+		# The native Rune client. build.rs takes the system ghostty-vt
+		# archive through its own offline override, no zig involved.
+		local -x GHOSTTY_VT_LIB="${EPREFIX}/usr/$(get_libdir)/libghostty-vt-opencode/libghostty-vt.a"
+		# Upstream's default feature set minus office, which carries the
+		# Word/Excel/PowerPoint preview sidecar wiring, behind USE=office-view.
+		local feats="embed-plugins,knobs,perf-monitor,stories"
+		use office-view && feats+=",office"
+		pushd packages/desktop >/dev/null || die
+		cargo_env "${CARGO}" build --release -p opencode-desktop --no-default-features --features "${feats}" || die "desktop build failed"
+		popd >/dev/null || die
+	fi
+
 	# The pty daemon first: protocol-matched to the CLI by construction.
 	pushd packages/process-daemon >/dev/null || die
 	cargo_src_compile
@@ -418,4 +454,13 @@ src_install() {
 	# opencode2, upstream's name for the 2.x CLI beside a 1.x install.
 	newbin packages/cli/dist/cli-linux-x64/bin/opencode opencode2
 	dobin packages/process-daemon/target/release/opencode-pty
+
+	if use desktop; then
+		dobin packages/desktop/target/release/opencode-desktop
+		local size
+		for size in 16 22 24 32 48 64 128 256; do
+			newicon -s ${size} packages/desktop/apps/desktop/assets/icon/linux/${size}.png opencode-desktop.png
+		done
+		make_desktop_entry /usr/bin/opencode-desktop "OpenCode Desktop" opencode-desktop "Development;IDE;"
+	fi
 }
