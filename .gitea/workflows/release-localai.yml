@@ -49,6 +49,9 @@ jobs:
         run: |
           source scripts/families.sh
           bash scripts/manifest-and-push.sh $(family_dirs localai)
+      - name: "Consume the trigger tag"
+        if: "always() && startsWith(github.ref, 'refs/tags/')"
+        run: curl -s -X DELETE -H "Authorization: token ${{ github.token }}" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tags/${GITHUB_REF_NAME}"
 
   python-families:
     needs: "local-ai"

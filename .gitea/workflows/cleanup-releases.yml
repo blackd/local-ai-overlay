@@ -22,9 +22,7 @@ jobs:
       - name: "Delete stale releases"
         run: |
           API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
-          AUTH="Authorization: token ${GITHUB_TOKEN}"
-          # Releases live on the public mirror, trigger tags on this
-          # repository (the mirror propagates their deletion).
+          # Releases live on the public mirror.
           REL_API="${RELEASE_API}"
           REL_AUTH="Authorization: token ${RELEASE_TOKEN}"
           CUTOFF=$(date -u -d '30 days ago' +%s)
@@ -43,8 +41,8 @@ jobs:
             [ "$(jq length <<<"${rels}")" -eq 0 ] && break
             while read -r id tag created; do
               case "${tag}" in
-                v[0-9]*) family=local-ai; version=${tag#v}; trigger=distfiles-v${version} ;;
-                *-v[0-9]*) version=${tag##*-v}; family=${tag%-v${version}}; trigger=${family}-distfiles-v${version} ;;
+                v[0-9]*) family=local-ai; version=${tag#v} ;;
+                *-v[0-9]*) version=${tag##*-v}; family=${tag%-v${version}} ;;
                 *) echo "skip (unrecognized tag): ${tag}"; continue ;;
               esac
               pkgdir=${LEGACY[${family}]:-$(family_dirs "${family}" 2>/dev/null | cut -d' ' -f1)}
@@ -56,48 +54,18 @@ jobs:
                 echo "keep (younger than 30 days): ${tag}"; continue
               fi
               if [ "${DRY_RUN}" != "false" ]; then
-                echo "would delete: release ${tag} + trigger tag ${trigger}"; continue
+                echo "would delete: release ${tag}"; continue
               fi
               # The release tag stays: it marks the overlay tree that
               # built the release, the path to re-running the train and
               # making the old version installable again. Trigger tags
-              # are pure CI levers and re-fire workflows, so they go.
-              echo "deleting: release ${tag} + trigger tag ${trigger}"
+              # consume themselves at the end of every release run.
+              echo "deleting: release ${tag}"
               curl -sf -X DELETE -H "${REL_AUTH}" "${REL_API}/releases/${id}"
-              curl -s -X DELETE -H "${AUTH}" "${API}/tags/${trigger}"
             done < <(jq -r '.[] | "\(.id) \(.tag_name) \(.created_at)"' <<<"${rels}")
             page=$((page+1))
           done
-          # Trigger tags have no release of their own, so the loop above
-          # only deletes them paired with one. Sweep true orphans: a
-          # *-distfiles-v* tag whose family release is gone AND whose
-          # version no ebuild references (a freshly pushed trigger always
-          # has its ebuild in the tree, so running builds are safe).
-          page=1
-          while :; do
-            tags=$(curl -sf -H "${AUTH}" "${API}/tags?limit=50&page=${page}")
-            [ "$(jq length <<<"${tags}")" -eq 0 ] && break
-            while read -r tag; do
-              case "${tag}" in
-                distfiles-v[0-9]*) family=local-ai; version=${tag#distfiles-v}; reltag=v${version} ;;
-                *-distfiles-v[0-9]*) version=${tag##*-distfiles-v}; family=${tag%-distfiles-v${version}}; reltag=${family}-v${version} ;;
-                *) continue ;;
-              esac
-              pkgdir=${LEGACY[${family}]:-$(family_dirs "${family}" 2>/dev/null | cut -d' ' -f1)}
-              [ -z "${pkgdir}" ] && { echo "skip (unknown family): ${tag}"; continue; }
-              compgen -G "${pkgdir}/${pkgdir##*/}-${version}*.ebuild" >/dev/null && continue
-              code=$(curl -s -o /dev/null -w '%{http_code}' -H "${AUTH}" "${API}/releases/tags/${reltag}")
-              [ "${code}" = "200" ] && continue
-              if [ "${DRY_RUN}" != "false" ]; then
-                echo "would delete: orphan trigger tag ${tag}"; continue
-              fi
-              echo "deleting: orphan trigger tag ${tag}"
-              curl -s -X DELETE -H "${AUTH}" "${API}/tags/${tag}"
-            done < <(jq -r '.[].name' <<<"${tags}")
-            page=$((page+1))
-          done
         env:
-          GITHUB_TOKEN: "${{ github.token }}"
           RELEASE_API: "https://git.ipnmod.org/api/v1/repos/packages/local-ai-overlay"
           RELEASE_TOKEN: "${{ secrets.PUBLIC_RELEASE_TOKEN }}"
           DRY_RUN: "${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}"
