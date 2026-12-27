@@ -252,7 +252,10 @@ BDEPEND="
 	webui? (
 		virtual/pwsh
 		dev-lang/rust[rust_sysroots_wasm]
-		dev-lang/zig:0.17
+		|| (
+			dev-lang/zig:0.17
+			dev-lang/zig-bin:0.17
+		)
 		dev-util/binaryen
 		dev-util/wasm-bindgen-cli:0.2.129
 	)
