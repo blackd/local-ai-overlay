@@ -114,6 +114,12 @@ src_configure() {
 
 src_install() {
 	zig_src_install
+	# zig bundles compiler_rt into the static archive, and its
+	# compiler_rt.o defines __dso_handle and __TMC_END__, which gcc's
+	# crtbeginS.o/crtendS.o also define in every PIE link. Weaken the
+	# archive's copies so consumer links keep the crt ones. Upstream
+	# links with `zig cc`, which never mixes in gcc's crt files.
+	$(tc-getOBJCOPY) --weaken-symbol=__dso_handle --weaken-symbol=__TMC_END__ "${ED}/usr/$(get_libdir)/libghostty-vt-opencode/libghostty-vt.a" || die
 	# pkg-config files land in /usr/share/pkgconfig under the names
 	# x11-terms/ghostty uses, and describe nothing a consumer should find.
 	rm -r "${ED}"/usr/share/pkgconfig || die
