@@ -237,8 +237,9 @@ LICENSE="MIT"
 # Crates, and the libghostty-vt archive linked into the pty daemon
 # (Ghostty MIT, simdutf and highway Apache-2.0).
 LICENSE+=" Apache-2.0 Unicode-3.0"
-# One slot per major: 1.x is /usr/bin/opencode, 2.x is /usr/bin/opencode2,
-# the parallel command name upstream's 2.x package declares itself.
+# One slot per major: 2.x owns /usr/bin/opencode, since the desktop
+# sidecar resolves the service CLI by that name on PATH. 1.x moved to
+# /usr/bin/opencode1.
 SLOT="2"
 KEYWORDS="~amd64"
 IUSE="+desktop office-view +optimize-size +webui"
@@ -247,7 +248,7 @@ REQUIRED_USE="office-view? ( desktop )"
 # The compiled binary carries Bun's runtime with an appended bundle;
 # stripping would corrupt it.
 RESTRICT="strip"
-QA_PREBUILT="usr/bin/opencode2"
+QA_PREBUILT="usr/bin/opencode"
 
 BDEPEND="
 	>=dev-lang/bun-bin-1.4.4
@@ -270,6 +271,7 @@ DEPEND=">=dev-libs/libghostty-vt-1.4.0_pre20261027"
 RDEPEND="
 	!dev-util/opencode-bin
 	!dev-util/opencode-pty
+	!<dev-util/opencode-1.19.5-r2:1
 	sys-apps/ripgrep
 	desktop? (
 		dev-libs/glib
@@ -451,8 +453,7 @@ src_compile() {
 }
 
 src_install() {
-	# opencode2, upstream's name for the 2.x CLI beside a 1.x install.
-	newbin packages/cli/dist/cli-linux-x64/bin/opencode opencode2
+	dobin packages/cli/dist/cli-linux-x64/bin/opencode
 	dobin packages/process-daemon/target/release/opencode-pty
 
 	if use desktop; then
@@ -463,4 +464,9 @@ src_install() {
 		done
 		make_desktop_entry /usr/bin/opencode-desktop "OpenCode Desktop" opencode-desktop "Development;IDE;"
 	fi
+}
+
+pkg_postinst() {
+	einfo "The 2.x CLI now installs as opencode, previously opencode2."
+	einfo "The 1.x slot installs its CLI as opencode1."
 }

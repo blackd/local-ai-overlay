@@ -31,7 +31,7 @@ KEYWORDS="~amd64"
 # The compiled binary carries Bun's runtime with an appended bundle;
 # stripping would corrupt it.
 RESTRICT="strip"
-QA_PREBUILT="usr/bin/opencode"
+QA_PREBUILT="usr/bin/opencode1"
 
 BDEPEND=">=dev-lang/bun-bin-1.4.4"
 
@@ -74,5 +74,11 @@ src_compile() {
 }
 
 src_install() {
-	dobin packages/opencode/dist/opencode-linux-x64/bin/opencode
+	# The 2.x slot owns the plain name now.
+	newbin packages/opencode/dist/opencode-linux-x64/bin/opencode opencode1
+}
+
+pkg_postinst() {
+	einfo "The 1.x CLI now installs as opencode1."
+	einfo "The plain opencode name belongs to the 2.x slot."
 }
