@@ -99,6 +99,11 @@ strata_cmake_configure() {
 	CMAKE_USE_DIR="${use_dir}" BUILD_DIR="${build_dir}" cmake_src_configure
 }
 
+src_prepare() {
+	CMAKE_USE_DIR="${ENGINE_DIR}" cmake_src_prepare
+	CMAKE_USE_DIR="${HY4_DIR}" cmake_src_prepare
+}
+
 src_configure() {
 	strata_cmake_configure "${ENGINE_DIR}" "${WORKDIR}/build-engine" -DSTRATA_BUILD_INKLING=ON
 	strata_cmake_configure "${HY4_DIR}" "${WORKDIR}/build-hy4" -DSTRATA_BUILD_HY4=ON
