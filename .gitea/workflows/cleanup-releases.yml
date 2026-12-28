@@ -34,7 +34,7 @@ jobs:
           # checked against the first directory of its family. The aliases
           # cover tag families that predate the registry.
           source scripts/families.sh
-          declare -A LEGACY=( [local-ai]=www-apps/localai-server [hf-xet]=dev-python/hf-xet [tokenizers]=dev-python/tokenizers [safetensors]=dev-python/safetensors )
+          declare -A LEGACY=( [local-ai]=www-apps/localai-server [hf-xet]=dev-python/hf-xet [tokenizers]=dev-python/tokenizers [safetensors]=dev-python/safetensors [vibevoice]=localai-backend/vibevoice )
           page=1
           while :; do
             rels=$(curl -sf -H "${REL_AUTH}" "${REL_API}/releases?limit=50&page=${page}")
