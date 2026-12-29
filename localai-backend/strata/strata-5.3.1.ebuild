@@ -155,7 +155,7 @@ src_install() {
 	doexe "${WORKDIR}"/build-vision/bin/strata-vision
 	use rocm && doexe "${WORKDIR}"/build-vision-hip/bin/strata-vision-hip
 	exeinto "${bdir}/engines-inkling/${variant}"
-	doexe "${WORKDIR}"/build-engine/strata-inkling
+	doexe "${WORKDIR}"/build-engine/src/inkling2/strata-inkling
 	exeinto "${bdir}/engines-hy4/${variant}"
 	doexe "${WORKDIR}"/build-hy4/strata-hy4
 
