@@ -21,6 +21,9 @@ LOCAL_AI_PYTHON_SMOKE_IMPORTS="backend
 	faster_whisper
 	ctranslate2"
 
+# backend.py imports its sibling transcribe_options at the top level.
+LOCAL_AI_PYTHON_EXES="backend.py transcribe_options.py"
+
 inherit local-ai-python
 
 DESCRIPTION="LocalAI speech-to-text backend (faster-whisper gRPC server)"
