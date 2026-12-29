@@ -102,6 +102,16 @@ strata_cmake_configure() {
 }
 
 src_prepare() {
+	# LLVM 23's AMDGPU bf16 WMMA builtins take 16-bit integer vectors
+	# and reject __bf16 vectors (llvm-project PR 176033). The fragment
+	# vectors only carry raw bits, so the element type swaps to short,
+	# the same rewrite ggml took. Applies to both pinned tags.
+	pushd "${WORKDIR}/Strata-${STRATA_ENGINE_TAG#v}" >/dev/null || die
+	eapply "${FILESDIR}/${PN}-wmma-bf16-llvm23.patch"
+	popd >/dev/null || die
+	pushd "${WORKDIR}/Strata-${STRATA_HY4_TAG#v}" >/dev/null || die
+	eapply "${FILESDIR}/${PN}-wmma-bf16-llvm23.patch"
+	popd >/dev/null || die
 	CMAKE_USE_DIR="${ENGINE_DIR}" cmake_src_prepare
 	CMAKE_USE_DIR="${HY4_DIR}" cmake_src_prepare
 	CMAKE_USE_DIR="${VISION_DIR}" cmake_src_prepare

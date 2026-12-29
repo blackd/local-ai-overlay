@@ -1,0 +1,53 @@
+--- a/engine/include/strata/kernels/hip_unsloth_wmma.hpp
++++ b/engine/include/strata/kernels/hip_unsloth_wmma.hpp
+@@ -169,7 +169,7 @@
+ struct WmmaWave32<__bf16> {
+ #if STRATA_HIP_UNSLOTH_WMMA_GFX12
+     static constexpr int kFragElems = 8;
+-    using frag_t = __bf16 __attribute__((ext_vector_type(8)));
++    using frag_t = short __attribute__((ext_vector_type(8)));
+     __device__ static __forceinline__ frag_t load_frag(const __bf16* p) {
+         const uint4 v = *reinterpret_cast<const uint4*>(p);
+         const uint32_t w[4] = {v.x, v.y, v.z, v.w};
+@@ -178,7 +178,7 @@
+     __device__ static __forceinline__ frag_t zero_frag() {
+         frag_t z;
+ #pragma unroll
+-        for (int i = 0; i < 8; ++i) z[i] = (__bf16) 0.0f;
++        for (int i = 0; i < 8; ++i) z[i] = (short) 0;
+         return z;
+     }
+     __device__ static __forceinline__ f32x8_t mma(frag_t a, frag_t b, f32x8_t c) {
+@@ -186,7 +186,7 @@
+     }
+ #elif STRATA_HIP_UNSLOTH_WMMA_GFX11
+     static constexpr int kFragElems = 16;
+-    using frag_t = __bf16 __attribute__((ext_vector_type(16)));
++    using frag_t = short __attribute__((ext_vector_type(16)));
+     __device__ static __forceinline__ frag_t load_frag(const __bf16* p) {
+         const uint4 a = *reinterpret_cast<const uint4*>(p);
+         const uint4 b = *reinterpret_cast<const uint4*>(p + 8);
+@@ -196,7 +196,7 @@
+     __device__ static __forceinline__ frag_t zero_frag() {
+         frag_t z;
+ #pragma unroll
+-        for (int i = 0; i < 16; ++i) z[i] = (__bf16) 0.0f;
++        for (int i = 0; i < 16; ++i) z[i] = (short) 0;
+         return z;
+     }
+     __device__ static __forceinline__ f32x8_t mma(frag_t a, frag_t b, f32x8_t c) {
+@@ -204,12 +204,12 @@
+     }
+ #else
+     static constexpr int kFragElems = 8;
+-    using frag_t = __bf16 __attribute__((ext_vector_type(8)));
++    using frag_t = short __attribute__((ext_vector_type(8)));
+     __device__ static __forceinline__ frag_t load_frag(const __bf16*) { return zero_frag(); }
+     __device__ static __forceinline__ frag_t zero_frag() {
+         frag_t z;
+ #pragma unroll
+-        for (int i = 0; i < 8; ++i) z[i] = (__bf16) 0.0f;
++        for (int i = 0; i < 8; ++i) z[i] = (short) 0;
+         return z;
+     }
+     __device__ static __forceinline__ f32x8_t mma(frag_t, frag_t, f32x8_t c) {
