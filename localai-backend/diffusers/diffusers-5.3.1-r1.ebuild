@@ -9,7 +9,7 @@
 
 EAPI=8
 
-LOCAL_AI_PYTHON_EXES="backend.py diffusers_dynamic_loader.py"
+LOCAL_AI_PYTHON_EXES="backend.py audio_utils.py diffusers_dynamic_loader.py load_options.py"
 
 inherit local-ai-python
 
