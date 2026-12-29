@@ -72,6 +72,8 @@ BDEPEND=">=dev-lang/go-1.27.5"
 
 ENGINE_DIR="${WORKDIR}/Strata-${STRATA_ENGINE_TAG#v}/engine"
 HY4_DIR="${WORKDIR}/Strata-${STRATA_HY4_TAG#v}/engine"
+# The picture reader is its own CMake project (terminal/tools/vision).
+VISION_DIR="${WORKDIR}/Strata-${STRATA_ENGINE_TAG#v}/terminal/tools/vision"
 PYSRC_DIR="${WORKDIR}/Strata-${STRATA_COMMIT}"
 
 pkg_setup() {
@@ -102,15 +104,31 @@ strata_cmake_configure() {
 src_prepare() {
 	CMAKE_USE_DIR="${ENGINE_DIR}" cmake_src_prepare
 	CMAKE_USE_DIR="${HY4_DIR}" cmake_src_prepare
+	CMAKE_USE_DIR="${VISION_DIR}" cmake_src_prepare
+}
+
+vision_cmake_configure() {
+	local build_dir=$1
+	shift
+	local mycmakeargs=( "${@}" )
+	CMAKE_USE_DIR="${VISION_DIR}" BUILD_DIR="${build_dir}" cmake_src_configure
 }
 
 src_configure() {
 	strata_cmake_configure "${ENGINE_DIR}" "${WORKDIR}/build-engine" -DSTRATA_BUILD_INKLING=ON
 	strata_cmake_configure "${HY4_DIR}" "${WORKDIR}/build-hy4" -DSTRATA_BUILD_HY4=ON
+	# CUDA packages ship one CUDA-enabled reader, HIP packages a CPU
+	# reader plus the HIP one, upstream's packaging scripts' shape.
+	vision_cmake_configure "${WORKDIR}/build-vision" -DSTRATA_VISION_CUDA=$(usex cuda)
+	if use rocm; then
+		vision_cmake_configure "${WORKDIR}/build-vision-hip" -DSTRATA_VISION_HIP=ON -DSTRATA_VISION_HIP_ARCHS="$(get_amdgpu_flags)"
+	fi
 }
 
 src_compile() {
-	CMAKE_USE_DIR="${ENGINE_DIR}" BUILD_DIR="${WORKDIR}/build-engine" cmake_src_compile strata strata-inkling strata-vision
+	CMAKE_USE_DIR="${ENGINE_DIR}" BUILD_DIR="${WORKDIR}/build-engine" cmake_src_compile strata strata-inkling
+	CMAKE_USE_DIR="${VISION_DIR}" BUILD_DIR="${WORKDIR}/build-vision" cmake_src_compile strata-vision
+	use rocm && { CMAKE_USE_DIR="${VISION_DIR}" BUILD_DIR="${WORKDIR}/build-vision-hip" cmake_src_compile strata-vision || die ; }
 	CMAKE_USE_DIR="${HY4_DIR}" BUILD_DIR="${WORKDIR}/build-hy4" cmake_src_compile strata-hy4
 	CGO_ENABLED=0 ego build -o strata-grpc ./
 }
@@ -123,7 +141,9 @@ src_install() {
 	newexe strata-grpc strata
 	doexe strata-engine
 	exeinto "${bdir}/engines/${variant}"
-	doexe "${WORKDIR}"/build-engine/strata "${WORKDIR}"/build-engine/strata-vision
+	doexe "${WORKDIR}"/build-engine/strata
+	doexe "${WORKDIR}"/build-vision/bin/strata-vision
+	use rocm && newexe "${WORKDIR}"/build-vision-hip/bin/strata-vision strata-vision-hip
 	exeinto "${bdir}/engines-inkling/${variant}"
 	doexe "${WORKDIR}"/build-engine/strata-inkling
 	exeinto "${bdir}/engines-hy4/${variant}"
