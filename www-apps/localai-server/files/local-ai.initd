@@ -12,6 +12,11 @@ elif [ -r "${_confd}" ]; then
 	. "${_confd}"
 fi
 set +a
+
+# LocalAI drains its backend children on SIGTERM, which can outlast
+# start-stop-daemon's default stop window. Give it two minutes before
+# KILL, and KILL a minute to reap.
+retry="SIGTERM/120/SIGKILL/60"
 unset _confd
 
 description="Self-hosted, OpenAI-compatible AI server"
